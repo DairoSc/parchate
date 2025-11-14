@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Parchate</title>
+  <style>
+    :root {
+      --primary: #ff6b6b;
+      --secondary: #4ecdc4;
+      --dark: #2c3e50;
+      --light: #f7f7f7;
+      --accent: #feca57;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      color: var(--dark);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 3rem;
+      color: white;
+      text-shadow: 3px 3px 0px #ff6b6b;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .help {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      background: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      max-width: 300px;
+      text-align: center;
+      animation: pop 0.3s;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-content h3 {
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .modal-content p {
+      font-size: 0.9rem;
+      margin: 5px 0;
+    }
+
+    .close {
+      float: right;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #aaa;
+    }
+
+    .close:hover { color: #000; }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .user-section {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    input, button {
+      padding: 12px;
+      margin: 5px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+
+    input {
+      background: #f0f0f0;
+      width: 200px;
+    }
+
+    button {
+      background: var(--primary);
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #ff5252;
+      transform: scale(1.05);
+    }
+
+    .upload-section {
+      background: #fff9c4;
+      padding: 15px;
+      border-radius: 15px;
+      margin: 20px 0;
+      text-align: center;
+      border: 3px dashed var(--accent);
+    }
+
+    .upload-section input[type="file"] {
+      margin: 10px 0;
+    }
+
+    .memes-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .meme-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: 0.3s;
+    }
+
+    .meme-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .meme-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .meme-text {
+      padding: 10px;
+      font-weight: bold;
+      background: #f8f8f8;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+
+    .meme-author {
+      padding: 8px;
+      font-size: 0.9rem;
+      color: #666;
+      text-align: right;
+      font-style: italic;
+    }
+
+    .reactions {
+      padding: 10px;
+      display: flex;
+      justify-content: space-around;
+      background: #f0f0f0;
+      flex-wrap: wrap;
+    }
+
+    .reaction-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .reaction-btn:hover {
+      transform: scale(1.3);
+    }
+
+    .reaction-count {
+      font-size: 0.8rem;
+      margin-left: 5px;
+    }
+
+    .comments {
+      padding: 10px;
+      max-height: 100px;
+      overflow-y: auto;
+      background: #fafafa;
+      font-size: 0.85rem;
+    }
+
+    .comment {
+      margin: 5px 0;
+      padding: 5px;
+      background: white;
+      border-radius: 8px;
+    }
+
+    .comment-input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-top: 5px;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: white;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Parchate</h1>
+    <div class="help" onclick="openModal()">?</div>
+  </header>
+
+  <div class="container">
+    <div class="user-section">
+      <input type="text" id="username" placeholder="Tu nombre" />
+      <button onclick="setUser()">Entrar al Parchate</button>
+      <p id="welcome" style="margin-top:10px; font-weight:bold; color:var(--primary);"></p>
+    </div>
+
+    <div class="upload-section" id="uploadSection" style="display:none;">
+      <h3>¡Sube tu meme!</h3>
+      <input type="file" id="memeFile" accept="image/*" />
+      <input type="text" id="memeText" placeholder="Texto del meme (opcional)" />
+      <button onclick="uploadMeme()">Publicar Meme</button>
+    </div>
+
+    <div id="memesContainer" class="memes-container"></div>
+  </div>
+
+  <footer>
+    <p>Desarrollado con amor por <strong>Dairo Solarte</strong></p>
+  </footer>
+
+  <!-- Modal de Ayuda -->
+  <div id="helpModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h3>Desarrollador</h3>
+      <p><strong>Dairo Solarte</strong></p>
+      <p><strong>Llamadas:</strong> 3226562777</p>
+      <p><strong>WhatsApp:</strong> <a href="https://wa.me/573173375823" target="_blank" style="color:var(--primary); text-decoration:none;">3173375823</a></p>
+      <p><strong>Correo:</strong> <a href="mailto:dairoalexandersolartechavez@gmail.com" style="color:var(--secondary); text-decoration:none;">dairoalexandersolartechavez@gmail.com</a></p>
+      <p>Colombia</p>
+      <p><em>"Memes, risas y buena vibra"</em></p>
+    </div>
+  </div>
+
+  <script>
+    const emojis = ['😂', '🔥', '❤️', '😍', '🤡', '💀'];
+
+    let currentUser = localStorage.getItem('parchate_user') || null;
+    if (currentUser) {
+      document.getElementById('username').value = currentUser;
+      showWelcome();
+    }
+
+    function setUser() {
+      const name = document.getElementById('username').value.trim();
+      if (!name) return alert('¡Escribe tu nombre!');
+      currentUser = name;
+      localStorage.setItem('parchate_user', name);
+      showWelcome();
+    }
+
+    function showWelcome() {
+      document.getElementById('welcome').innerText = `¡Hola, ${currentUser}! 🚀`;
+      document.getElementById('uploadSection').style.display = 'block';
+      loadMemes();
+    }
+
+    function uploadMeme() {
+      const fileInput = document.getElementById('memeFile');
+      const text = document.getElementById('memeText').value;
+      if (!fileInput.files[0]) return alert('¡Sube una imagen!');
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const meme = {
+          id: Date.now(),
+          img: e.target.result,
+          text: text || '😂',
+          author: currentUser,
+          reactions: {},
+          comments: []
+        };
+
+        const memes = JSON.parse(localStorage.getItem('parchate_memes') || '[]');
+        memes.unshift(meme);
+        localStorage.setItem('parchate_memes', JSON.stringify(memes));
+
+        document.getElementById('memeFile').value = '';
+        document.getElementById('memeText').value = '';
+        loadMemes();
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    function loadMemes() {
+      const container = document.getElementById('memesContainer');
+      const memes = JSON.parse(localStorage.getItem('parchate_memes') || '[]');
+      container.innerHTML = '';
+
+      memes.forEach(meme => {
+        const card = document.createElement('div');
+        card.className = 'meme-card';
+
+        const reactions = meme.reactions || {};
+        const reactionHTML = emojis.map(emoji => {
+          const count = reactions[emoji] || 0;
+          const reacted = reactions[emoji] && reactions[emoji].includes(currentUser);
+          return `
+            <button class="reaction-btn" onclick="react(${meme.id}, '${emoji}')" 
+                    style="color: ${reacted ? 'var(--primary)' : '#666'}">
+              ${emoji} <span class="reaction-count">${count}</span>
+            </button>`;
+        }).join('');
+
+        const commentsHTML = meme.comments.map(c => 
+          `<div class="comment"><strong>${c.user}:</strong> ${c.text}</div>`
+        ).join('');
+
+        card.innerHTML = `
+          <img src="${meme.img}" class="meme-img" alt="meme">
+          <div class="meme-text">${meme.text}</div>
+          <div class="meme-author">— ${meme.author}</div>
+          <div class="reactions">${reactionHTML}</div>
+          <div class="comments" id="comments-${meme.id}">${commentsHTML}</div>
+          <input type="text" class="comment-input" placeholder="Comenta..." 
+                 onkeypress="if(event.key==='Enter') addComment(${meme.id}, this)">
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function react(memeId, emoji) {
+      if (!currentUser) return;
+      const memes = JSON.parse(localStorage.getItem('parchate_memes') || '[]');
+      const meme = memes.find(m => m.id === memeId);
+      if (!meme.reactions[emoji]) meme.reactions[emoji] = [];
+      
+      const index = meme.reactions[emoji].indexOf(currentUser);
+      if (index > -1) {
+        meme.reactions[emoji].splice(index, 1);
+      } else {
+        meme.reactions[emoji].push(currentUser);
+      }
+
+      localStorage.setItem('parchate_memes', JSON.stringify(memes));
+      loadMemes();
+    }
+
+    function addComment(memeId, input) {
+      if (!currentUser || !input.value.trim()) return;
+      const memes = JSON.parse(localStorage.getItem('parchate_memes') || '[]');
+      const meme = memes.find(m => m.id === memeId);
+      meme.comments.push({ user: currentUser, text: input.value });
+      localStorage.setItem('parchate_memes', JSON.stringify(memes));
+      input.value = '';
+      loadMemes();
+    }
+
+    function openModal() {
+      document.getElementById('helpModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('helpModal').style.display = 'none';
+    }
+
+    window.onclick = function(e) {
+      const modal = document.getElementById('helpModal');
+      if (e.target === modal) closeModal();
+    }
+
+    if (currentUser) loadMemes();
+  </script>
+</body>
+</html>
